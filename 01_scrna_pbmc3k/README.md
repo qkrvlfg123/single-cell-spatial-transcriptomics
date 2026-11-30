@@ -22,14 +22,14 @@ QC → 정규화 → 클러스터링 → 세포타입 annotation까지 수행한
 
 droplet 기반 scRNA-seq에서 바코드 하나가 항상 "건강한 세포 1개"인 것은 아니다.
 이 데이터는 Cell Ranger가 빈 droplet을 이미 제거한 filtered matrix이므로,
-여기서는 **손상된 세포**와 **doublet 의심 세포**를 제거하는 것이 목적이다.
+여기서는 **손상된 세포**와 **doublet 의심 세포**를 제거하는 것이 목적.
 
 | 지표 | 의미 | 기준 | 생물학적/기술적 근거 |
 |---|---|---|---|
 | `n_genes_by_counts` 하한 | 세포당 검출 유전자 수 | ≥ 200 | 너무 적으면 빈 droplet·세포 파편 |
 | `n_genes_by_counts` 상한 | 〃 | < 2,500 | 세포 2개가 한 droplet에 들어간 doublet은 유전자 수·UMI가 함께 비정상적으로 높다 |
 | `pct_counts_mt` | 총 UMI 중 미토콘드리아 유전자(`MT-`) 비율 | < 5% | 세포막이 손상되면 세포질 mRNA는 유출되고, 막으로 싸인 미토콘드리아 전사체만 남아 비율이 상승 → 사멸/손상 세포 지표 |
-| 유전자 `min_cells` | 유전자가 검출된 세포 수 | ≥ 3 | 1~2개 세포에서만 잡힌 유전자는 통계적으로 쓸 수 없음 |
+| 유전자 `min_cells` | 유전자가 검출된 세포 수 | ≥ 3 | 1\~2개 세포에서만 잡힌 유전자는 통계적으로 쓸 수 없다 |
 
 **결과**
 
@@ -49,14 +49,14 @@ droplet 기반 scRNA-seq에서 바코드 하나가 항상 "건강한 세포 1개
 왼쪽: UMI가 적으면서 미토콘드리아 비율만 높은 세포들(좌상단)이 손상 세포의 전형적 모습.
 오른쪽: UMI 수와 유전자 수는 거의 선형 관계이며, 우상단으로 동떨어진 5개가 doublet 의심 세포.
 
-> **한계**: 임계값(2,500 / 5%)은 PBMC·10x v1 화학에 맞춘 경험적 값이다.
+> **한계**: 임계값(2,500 / 5%)은 PBMC·10x v1 화학에 맞춘 경험적 값.
 > 심근세포처럼 미토콘드리아가 원래 많은 조직, 유전자 검출 수가 훨씬 많은 최신 v3 화학에서는
 > 같은 숫자를 쓰면 안 되고, 분포를 보고(예: MAD 기반) 다시 정해야 한다.
 > 유전자 수 상한은 doublet의 거친 근사일 뿐이며, 정식으로는 Scrublet·scDblFinder 같은 전용 도구를 쓴다.
 
 ### 1-2. 정규화
 
-1. **Library size 정규화 (CP10K)** — 세포마다 총 UMI 수가 548~15,844로 크게 다르다.
+1. **Library size 정규화 (CP10K)** — 세포마다 총 UMI 수가 548\~15,844로 크게 다르다.
    이 차이의 대부분은 포획 효율·시퀀싱 깊이 같은 기술적 요인이므로, 세포별 총합을 10,000으로 맞춘다.
 2. **log1p 변환** — count 데이터는 평균이 클수록 분산도 커서 소수의 고발현 유전자가 세포 간 거리를 지배한다.
    `log(1+x)`로 분산을 안정화하고 차이를 fold-change 스케일로 본다.
@@ -77,7 +77,7 @@ raw count는 `adata.layers["counts"]`에 보존했다.
 ### 산출물
 
 - `data/pbmc3k_step1_qc_norm_hvg.h5ad` — 2,638 cells × 13,714 genes (X: log-normalized, layers["counts"]: raw)
-- `figures/01~04_*.png`
+- `figures/01\~04_*.png`
 
 ---
 
@@ -92,7 +92,7 @@ log-normalized (HVG 1,838개) → scale → PCA(50) → 상위 10 PC → kNN 그
                                                                               └─ UMAP    (2D 그림 = 시각화)
 ```
 
-> Leiden과 UMAP은 같은 그래프에서 나온 형제 결과다. UMAP 그림을 보고 클러스터를 나눈 것이 아니며,
+> Leiden과 UMAP은 같은 그래프에서 나온 형제 결과. UMAP 그림을 보고 클러스터를 나눈 것이 아니며,
 > UMAP에서 덩어리 사이의 거리나 덩어리 크기는 해석하지 않는다.
 
 ### 2-1. 스케일링과 PCA
@@ -112,10 +112,10 @@ log-normalized (HVG 1,838개) → scale → PCA(50) → 상위 10 PC → kNN 그
 
 ![PCA elbow](figures/05_pca_elbow.png)
 
-**PC 개수 = 10**: PC별 설명 분산이 PC7~10 부근에서 평탄해진다(elbow). 그 뒤의 PC는 서로 구분되지 않는 노이즈 수준이다.
+**PC 개수 = 10**: PC별 설명 분산이 PC7\~10 부근에서 평탄해진다(elbow). 그 뒤의 PC는 서로 구분되지 않는 노이즈 수준.
 
-> 설명 분산이 PC1 2.2%, PC1–10 누적 6.8%로 낮아 보이지만 scRNA-seq에서는 정상이다.
-> 유전자 대부분의 변동은 dropout 등 유전자마다 독립적인 기술 노이즈여서 어떤 축으로도 요약되지 않기 때문이다.
+> 설명 분산이 PC1 2.2%, PC1–10 누적 6.8%로 낮아 보이지만 scRNA-seq에서는 정상.
+> 유전자 대부분의 변동은 dropout 등 유전자마다 독립적인 기술 노이즈여서 어떤 축으로도 요약되지 않기 때문.
 
 ### 2-2. 이웃 그래프
 
@@ -139,9 +139,9 @@ Leiden은 그래프에서 내부 연결이 촘촘하고 외부 연결이 성긴 
 
 **0.5를 채택한 근거**
 - 0.8에서 새로 갈라진 두 클러스터(0번 vs 5번)를 직접 비교하면 유의한 차이 유전자가 SELL, CCR7, MAL, CCL5, S100A4 등 몇 개뿐이고
-  각 클러스터를 나머지 전체와 비교했을 때의 상위 유전자는 둘 다 리보솜 유전자다. 뚜렷한 마커 없이 연속적인 상태를 임의로 자른 과분할(over-clustering)로 판단했다.
+  각 클러스터를 나머지 전체와 비교했을 때의 상위 유전자는 둘 다 리보솜 유전자. 뚜렷한 마커 없이 연속적인 상태를 임의로 자른 과분할(over-clustering)로 판단했다.
 - 0.5의 2분할은 한쪽이 LTB, IL7R, CD3D, IL32 같은 뚜렷한 상위 유전자를 가진다.
-- UMAP에서 따로 떨어진 섬들은 0.3~1.5 어디서나 같은 경계로 유지된다 → 해상도에 민감한 것은 큰 림프구 덩어리 내부뿐이다.
+- UMAP에서 따로 떨어진 섬들은 0.3\~1.5 어디서나 같은 경계로 유지된다 → 해상도에 민감한 것은 큰 림프구 덩어리 내부뿐.
 
 **참고로 남기는 관찰**: 0.8에서 분리되는 14개 세포 소집단은 GNLY, XCL1, XCL2, KLRC1, SELL이 높아 실제 아형일 가능성이 있다.
 0.5에서는 이웃한 155개 세포 클러스터에 포함된다. 3단계 annotation에서 다시 확인한다.
@@ -166,13 +166,13 @@ Leiden은 그래프에서 내부 연결이 촘촘하고 외부 연결이 성긴 
 | 7 | 38 | 5,297 | 1,570 | 1.82 |
 | 8 | 13 | 917 | 350 | 1.57 |
 
-- 미토콘드리아 비율은 모든 클러스터가 1.6~2.4%로 비슷하다 → 손상 세포만 모인 클러스터는 없다.
+- 미토콘드리아 비율은 모든 클러스터가 1.6\~2.4%로 비슷하다 → 손상 세포만 모인 클러스터는 없다.
 - 7번은 UMI·유전자 수가 가장 많고 8번은 가장 적다. 저품질 때문인지 세포 자체의 RNA 양 차이인지는 3단계에서 마커로 판단한다.
 
 ### 산출물
 
 - `data/pbmc3k_step2_clustered.h5ad` — `obs["leiden"]`(res 0.5), `obsm["X_pca"]`, `obsm["X_umap"]`, `layers["lognorm"]`
-- `figures/05~09_*.png`
+- `figures/05\~09_*.png`
 
 ---
 
@@ -210,37 +210,37 @@ Leiden은 그래프에서 내부 연결이 촘촘하고 외부 연결이 성긴 
 **먼저 큰 계통을 가른다.** PC1이 보여준 대로 골수계(LYZ, CST3, TYROBP)와 림프계(CD3D, IL32, LTB)가 가장 크게 나뉜다.
 림프계는 다시 CD3D(T) / CD79A·MS4A1(B) / CD3D 음성 + 세포독성(NK)으로 갈린다.
 
-**4번 — B세포.** CD79A·CD79B는 B세포 수용체(BCR)의 신호전달 단위이고 MS4A1은 CD20이다. 세 유전자 모두 다른 클러스터에서는 5~14%만 발현한다.
-MHC class II(HLA-DR/DQ/DP)와 CD74가 높은 것은 B세포가 전문 항원제시세포이기 때문이다.
+**4번 — B세포.** CD79A·CD79B는 B세포 수용체(BCR)의 신호전달 단위이고 MS4A1은 CD20. 세 유전자 모두 다른 클러스터에서는 5\~14%만 발현한다.
+MHC class II(HLA-DR/DQ/DP)와 CD74가 높은 것은 B세포가 전문 항원제시세포이기 때문.
 
-**3번 — NK세포.** perforin(PRF1)·granzyme B(GZMB)·granulysin(GNLY)이 94% 이상에서 발현하는 세포독성 세포인데 CD3D는 9%뿐이다.
+**3번 — NK세포.** perforin(PRF1)·granzyme B(GZMB)·granulysin(GNLY)이 94% 이상에서 발현하는 세포독성 세포인데 CD3D는 9%뿐.
 세포독성 프로그램은 있고 TCR 복합체는 없으므로 CD8 T가 아니라 NK다. FCGR3A(CD16, 항체의존성 세포독성 ADCC 수용체)도 83%에서 발현한다.
-- CD3E가 39%에서 검출되지만 CD3D(9%)·CD3G(7%)는 B세포·단핵구와 같은 배경 수준이어서 TCR 복합체로 보기 어렵다. NK세포가 CD3ε 전사체를 발현하는 것은 알려진 현상이다.
+- CD3E가 39%에서 검출되지만 CD3D(9%)·CD3G(7%)는 B세포·단핵구와 같은 배경 수준이어서 TCR 복합체로 보기 어렵다. NK세포가 CD3ε 전사체를 발현하는 것은 알려진 현상.
 
 **1번 — CD8 T세포.** CD3D 89%로 T세포이면서 CD8A/CD8B(MHC-I 인식 공수용체)가 59%에서 검출되고 GZMK·CCL5·NKG7이 높다.
 GZMB·PRF1(29%·47%)은 NK보다 훨씬 낮고 GZMK가 높아, 말단 effector보다 effector memory 성향으로 본다. UMAP에서도 T세포 덩어리와 NK 사이에 놓인다.
 
 **0번 / 2번 — Naive T / Memory CD4 T (확신도 중).** 둘 다 CD3D+ T세포이고 세포독성 유전자가 없다.
-- 2번은 0번 대비 S100A4, ANXA1, S100A11, IL32, VIM, KLF6 등 항원을 경험한 T세포에서 올라가는 유전자가 높고(log2FC 0.6~1.3), IL7R·LTB가 뚜렷하다. CD8A/B 검출은 14%로 낮아 CD4 우세로 판단했다.
+- 2번은 0번 대비 S100A4, ANXA1, S100A11, IL32, VIM, KLF6 등 항원을 경험한 T세포에서 올라가는 유전자가 높고(log2FC 0.6\~1.3), IL7R·LTB가 뚜렷하다. CD8A/B 검출은 14%로 낮아 CD4 우세로 판단했다.
 - 0번은 그 유전자들이 낮고 리보솜 유전자 비율이 가장 높으며(중앙값 46%), CD8A/B가 26%에서 검출된다. 활성화되지 않은 휴지기 T세포이고 CD4·CD8 naive가 섞여 있는 것으로 보아 "Naive T"로만 표기했다.
 - **한계**: CCR7(38% vs 36%)·LEF1(31% vs 34%)은 두 클러스터에서 거의 같다. 즉 naive 마커로는 둘이 갈리지 않고, 차이는 활성화/memory 유전자 쪽에만 있다.
   naive → central memory는 연속적인 분화 상태여서 경계가 뚜렷하지 않다. 2번에는 CCR7+ central memory와 일부 naive CD4가 섞여 있을 가능성이 높다.
-- **CD4 유전자를 근거로 쓰지 못한 이유**: CD4 mRNA는 T세포 클러스터에서 6~14%만 검출된다(dropout). 오히려 단핵구·DC(24~29%)에서 더 많이 잡히는데, 단핵구도 CD4를 낮게 발현하기 때문이다.
+- **CD4 유전자를 근거로 쓰지 못한 이유**: CD4 mRNA는 T세포 클러스터에서 6\~14%만 검출된다(dropout). 오히려 단핵구·DC(24\~29%)에서 더 많이 잡히는데, 단핵구도 CD4를 낮게 발현하기 때문.
   그래서 "CD8이 없고 IL7R이 높다"는 간접 근거로 CD4를 추정했다. 확정하려면 CITE-seq 같은 표면 단백질 데이터가 필요하다.
 
-**6번 — CD14+ (classical) 단핵구.** CD14(LPS 공수용체)와 S100A8/S100A9(calprotectin), LYZ(lysozyme), FCN1이 높다. 혈중 단핵구의 대다수를 차지하는 집단이다.
+**6번 — CD14+ (classical) 단핵구.** CD14(LPS 공수용체)와 S100A8/S100A9(calprotectin), LYZ(lysozyme), FCN1이 높다. 혈중 단핵구의 대다수를 차지하는 집단.
 
-**5번 — FCGR3A+ (non-classical) 단핵구.** 골수계 유전자(LST1, AIF1, FCER1G, CST3)는 공유하지만 CD14·S100A8이 낮고 FCGR3A(CD16) 89%, MS4A7 73%다.
+**5번 — FCGR3A+ (non-classical) 단핵구.** 골수계 유전자(LST1, AIF1, FCER1G, CST3)는 공유하지만 CD14·S100A8이 낮고 FCGR3A(CD16) 89%, MS4A7 73%.
 FCGR3A는 NK에도 있으므로 단독으로는 근거가 안 되고, 골수계 배경 + MS4A7과 함께 볼 때 non-classical 단핵구가 된다.
 classical → non-classical은 혈중에서 이어지는 성숙 단계여서 UMAP에서도 6번과 붙어 있다.
 
 **7번 — 수지상세포(DC).** FCER1A가 82% vs 1%로 가장 특이적이고 CLEC10A·CD1C가 함께 발현하며 MHC class II가 전 클러스터 중 가장 높다 → 주로 cDC2.
 - 38개 중 5개 세포에서 LILRA4(pDC 마커)가 검출된다. pDC가 소수 섞여 있을 수 있으나 수가 적어 따로 나누지 않았다.
-- 2단계에서 UMI·유전자 수가 가장 많았던 클러스터다. MT 비율은 정상(1.8%)이고 마커가 단일 계통이어서 doublet보다는 세포가 크고 전사가 활발한 것으로 해석했다.
+- 2단계에서 UMI·유전자 수가 가장 많았던 클러스터. MT 비율은 정상(1.8%)이고 마커가 단일 계통이어서 doublet보다는 세포가 크고 전사가 활발한 것으로 해석했다.
 
-**8번 — 혈소판.** PPBP·PF4(α-granule 케모카인)·GNG11이 100% vs 1~2%. 혈소판은 핵이 없어 거핵구에서 물려받은 mRNA만 갖고 있으므로
-유전자 수 중앙값이 350개로 가장 적다. 2단계에서 보류했던 저품질 여부 판단은, 저품질이 아니라 세포 자체의 특성이라는 결론이다.
-PBMC는 원래 혈소판을 포함하지 않으므로 분리 과정에서 남은 오염이다(13개, 0.5%).
+**8번 — 혈소판.** PPBP·PF4(α-granule 케모카인)·GNG11이 100% vs 1\~2%. 혈소판은 핵이 없어 거핵구에서 물려받은 mRNA만 갖고 있으므로
+유전자 수 중앙값이 350개로 가장 적다. 2단계에서 보류했던 저품질 여부 판단은, 저품질이 아니라 세포 자체의 특성이라는 결론.
+PBMC는 원래 혈소판을 포함하지 않으므로 분리 과정에서 남은 오염(13개, 0.5%).
 
 ### 3-3. NK 클러스터 내 소집단 (보조 관찰)
 
@@ -271,7 +271,7 @@ CD16이 낮고 세포독성 과립이 적으며 GZMK·XCL1·NKG2A·CD62L이 높�
 
 - `data/pbmc3k_step3_annotated.h5ad` — `obs["cell_type"]`
 - `results/cluster_markers_top25.csv`, `results/cell_type_composition.csv`, `results/nk_subset_pct_expressing.csv`
-- `figures/10~13_*.png`
+- `figures/10\~13_*.png`
 
 ---
 
@@ -281,7 +281,7 @@ CD16이 낮고 세포독성 과립이 적으며 GZMK·XCL1·NKG2A·CD62L이 높�
 같은 계통 안의 두 집단을 직접 비교해야 둘을 구분 짓는 기능 차이가 드러난다.
 classical(CD14+) → non-classical(FCGR3A+) 단핵구는 기능 차이가 잘 알려져 있어 결과를 기존 지식과 대조해 검증하기 좋다.
 
-### 4-1. 시퀀싱 깊이 편향을 발견하고 보정함
+### 4-1. 시퀀싱 깊이 편향 발견과 보정
 
 처음에는 log-normalized 값으로 바로 Wilcoxon 검정을 했는데 결과가 한쪽으로 심하게 치우쳤다.
 
@@ -301,7 +301,7 @@ classical(CD14+) → non-classical(FCGR3A+) 단핵구는 기능 차이가 잘 �
 보정 전 결과는 비교용으로 `results/de_mono_naive_depth_biased.csv`에 남겼다.
 
 > **남는 한계 (pseudoreplication)**: 공여자가 1명이라 세포를 반복으로 취급했다. 세포는 독립 표본이 아니므로 p값은 과소 추정된다.
-> 공여자가 여럿이면 공여자별 pseudobulk + DESeq2/edgeR이 표준이다. 여기서는 p값을 순위로만 쓴다.
+> 공여자가 여럿이면 공여자별 pseudobulk + DESeq2/edgeR이 표준. 여기서는 p값을 순위로만 쓴다.
 
 ### 4-2. 차등발현 결과
 
@@ -330,16 +330,16 @@ classical(CD14+) → non-classical(FCGR3A+) 단핵구는 기능 차이가 잘 �
 | | | Neutrophil chemotaxis / migration | S100A8, S100A9, S100A12, CCL3 |
 | | | Antimicrobial humoral response, Response to molecule of bacterial origin | LYZ, S100A9, S100A12, CD14 |
 | FCGR3A+ ↑ | 2 | Fc-gamma receptor signaling pathway | FCGR3A, FCER1G, LYN, HCK |
-| | | (padj 0.05~0.09) Response to interferon-alpha, interferon-mediated signaling | IFITM1, IFITM2, IFITM3 |
+| | | (padj 0.05\~0.09) Response to interferon-alpha, interferon-mediated signaling | IFITM1, IFITM2, IFITM3 |
 
 GSEA Hallmark에서는 **Interferon Alpha Response**가 FCGR3A+ 쪽으로 가장 강하게 치우쳤다(NES +1.95, FDR < 0.001; IFITM1/2/3, LY6E, ISG15, PSMB9, OAS1).
-그다음은 Apical Junction(NES +1.77, FDR 0.025)인데 leading-edge 유전자가 ACTB, PFN1, ARPC2, VASP, RAC2 등 actin 세포골격 유전자다.
+그다음은 Apical Junction(NES +1.77, FDR 0.025)인데 leading-edge 유전자가 ACTB, PFN1, ARPC2, VASP, RAC2 등 actin 세포골격 유전자.
 
 ### 4-4. 생물학적 해석
 
 **CD14+ classical 단핵구 = 세균 감지와 급성 염증의 1차 대응자.**
-CD14는 TLR4와 함께 세균 LPS를 인식하는 공수용체다. S100A8/A9(calprotectin)과 S100A12는 염증 부위에서 분비되는 alarmin으로 호중구를 끌어들이고,
-LYZ(lysozyme)는 세균 세포벽을 분해한다. VCAN, CSF3R, FCN1도 classical 단핵구의 알려진 특징이다. GO 결과(염증 반응 촉진, 호중구 주화성, 항균 반응)가 이 기능과 맞아떨어진다.
+CD14는 TLR4와 함께 세균 LPS를 인식하는 공수용체. S100A8/A9(calprotectin)과 S100A12는 염증 부위에서 분비되는 alarmin으로 호중구를 끌어들이고,
+LYZ(lysozyme)는 세균 세포벽을 분해한다. VCAN, CSF3R, FCN1도 classical 단핵구의 알려진 특징. GO 결과(염증 반응 촉진, 호중구 주화성, 항균 반응)가 이 기능과 맞아떨어진다.
 
 **FCGR3A+ non-classical 단핵구 = 혈관을 순찰하며 항체·바이러스 신호에 반응.**
 - FCGR3A(CD16)와 그 신호전달 사슬 FCER1G, Src 계열 kinase LYN·HCK가 함께 올라가 Fcγ 수용체 신호 경로가 enrichment된다 → 항체로 덮인 표적을 인식하는 기능.
@@ -349,12 +349,12 @@ LYZ(lysozyme)는 세균 세포벽을 분해한다. VCAN, CSF3R, FCN1도 classica
 - HLA-DPA1 등 MHC class II가 더 높은 것도 non-classical 쪽이 항원제시 유전자를 더 발현한다는 보고와 일치한다.
 
 **해석 시 주의**
-- GSEA에서 FDR < 0.25인 경로가 모두 FCGR3A+ 방향(NES > 0)이다. 4-1의 잔여 깊이 편향이 영향을 줬을 수 있어, Interferon Alpha Response처럼 FDR이 매우 낮고 개별 유전자의 log2FC가 큰 것만 신뢰한다.
-- FCGR3A+ ↑ 쪽 GO term은 유전자 3~5개 겹침에 padj 0.04~0.09로 근거가 약하다. IFITM1/2/3 세 유전자가 여러 term에 반복 등장하는 것이므로 "독립적인 여러 경로"로 세면 안 된다.
+- GSEA에서 FDR < 0.25인 경로가 모두 FCGR3A+ 방향(NES > 0). 4-1의 잔여 깊이 편향이 영향을 줬을 수 있어, Interferon Alpha Response처럼 FDR이 매우 낮고 개별 유전자의 log2FC가 큰 것만 신뢰한다.
+- FCGR3A+ ↑ 쪽 GO term은 유전자 3\~5개 겹침에 padj 0.04\~0.09로 근거가 약하다. IFITM1/2/3 세 유전자가 여러 term에 반복 등장하는 것이므로 "독립적인 여러 경로"로 세면 안 된다.
 - 단일 공여자 결과라 개인차와 세포타입 차이를 분리할 수 없다.
 
 ### 산출물
 
 - `results/de_fcgr3a_vs_cd14_mono.csv` (깊이 맞춤, 본 결과), `results/de_mono_naive_depth_biased.csv` (보정 전, 비교용)
 - `results/enrich_GO_BP_up_FCGR3A.csv`, `results/enrich_GO_BP_up_CD14.csv`, `results/gsea_hallmark.csv`
-- `figures/14~17_*.png`
+- `figures/14\~17_*.png`
