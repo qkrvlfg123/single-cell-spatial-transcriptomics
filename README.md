@@ -40,3 +40,16 @@ uv pip install --python .venv\Scripts\python.exe scanpy anndata leidenalg igraph
 ```
 
 데이터는 스크립트가 자동으로 내려받아 `data/`에 저장한다(저장소에는 포함하지 않는다).
+
+## 데이터 없이 할 수 있는 검증
+
+```bash
+python check_numbers.py       # 세 README 의 숫자 ↔ results/ CSV 대조 (142개 항목)
+python numbers_selftest.py    # 위 대조의 역방향 시험 (20가지)
+```
+
+분석 스크립트는 데이터 내려받기와 scanpy·squidpy 설치가 필요하지만, 위 두 도구는 표준 라이브러리만 쓴다.
+
+`check_numbers.py` 는 결과 CSV 를 다시 집계해 문서와 맞춰 본다. 작업 1 은 세포 수 합·세포타입 수·클러스터 표의 세포 수와 비율, 깊이 보정 전후 DE 유전자 수(문서에 적힌 기준 — |log2FC| ≥ 1, 보정 p < 0.05, 한쪽에서 10% 이상 발현 — 으로 CSV 에서 다시 센다), 방향 치우침 89%, GO 유의 term 수, GSEA 최상위 경로와 NES, NK 소집단 표. 작업 2 는 spot 수 합·도메인 수, 공간 응집도와 무작위 기대, I ≥ 0.3 선별 수와 비율, FDR 유의 수, 상위 500 SVG·HVG 겹침 194개, η² < 0.5 통과 827개, 도메인별 적합도 R² 중앙값, 피질 네 층의 1위 세포타입. 문서의 0.724 는 인접 spot 쌍 전체에서 센 값이고 CSV 는 클러스터별 값이라 가중 방식 차이로 0.003 가량 벌어지므로, 그 폭 안에서 같다고 본다.
+
+`numbers_selftest.py` 는 파일을 임시 폴더로 복사해 20가지로 일부러 어긋나게 바꾸고(문서 수치, 경계값에 걸친 CSV 한 줄, 도메인 삭제 등) 위 대조가 보고하는지 본다. 18가지가 보고되고, 남은 2가지는 근거를 적어 뒀다 — 클러스터 마커 목록과 deconvolution signature 는 문서가 수치로 인용하지 않는 목록·중간 산출물이라 대조할 상대가 없다.
