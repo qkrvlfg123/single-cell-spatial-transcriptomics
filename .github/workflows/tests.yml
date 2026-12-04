@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 결과 CSV 재집계와 README 대조
+        run: python check_numbers.py
+      - name: 역방향 시험 (수치를 어긋나게 바꾸면 잡히는지)
+        run: python numbers_selftest.py
