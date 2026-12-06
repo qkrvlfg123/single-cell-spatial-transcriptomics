@@ -196,6 +196,22 @@ def main():
     every(sp_doc, "02 README", r"무작위로 섞었을 때 \(200회\) \| 평균 ([\d.]+), 최대 ([\d.]+)",
           [w_exp, None], 0.005, "무작위 기대 응집도")
 
+    # 02 README 의 도메인 표. 12개 도메인의 spot 수가 CSV 에 그대로 있는데 대조하지
+    # 않아, README 쪽이 틀어져도 아무 검사가 잡지 못했다. 2026-12-06 에 넣었다.
+    dom_by_name = {r["domain"]: r for r in dom}
+    dom_rows = re.findall(r"^\| ([A-Za-z][A-Za-z0-9 /()]*?) \| (\d+) \| [^|]+\|", sp_doc, re.M)
+    hit = 0
+    for name, n in dom_rows:
+        src = dom_by_name.get(name.strip())
+        if src is None:
+            continue
+        hit += 1
+        ok(int(n) == int(src["n_spots"]),
+           f"02 README 도메인 표 {name}: spot {n} != CSV {src['n_spots']}")
+    ok(hit >= 10, f"02 README 도메인 표에서 CSV 와 맞춰 본 줄이 {hit}개뿐이다")
+    every(sp_doc, "02 README", r"\| 통과 \| \*{0,2}([\d,]+)\*{0,2} \|",
+          [n_spots], 0.001, "QC 통과 spot 수")
+
     svg = rows(SP / "results/svg_moran_all.csv")
     n_genes = len(svg)
     strong = [r for r in svg if num(r["I"]) >= 0.3]
@@ -232,6 +248,19 @@ def main():
            f"통합 Pearson r {v} 이 세포타입별 범위 {min(r_vals)}~{max(r_vals)} 밖이다")
     every(root_doc, "루트 README", r"가상 spot 검증에서 r = ([\d.]+)", [num(pooled[0]) if pooled else None],
           0.001, "가상 spot 검증 r")
+
+    # 02 README 상위 SVG 표의 Moran's I. CSV 에 있는데 대조하지 않았다.
+    svg_by_gene = {r["gene"]: r for r in svg}
+    svg_rows = re.findall(r"^\| ([A-Z][A-Za-z0-9]+) \| (0\.\d{3}) \| [^|]+\|", sp_doc, re.M)
+    shit = 0
+    for gene, iv in svg_rows:
+        src = svg_by_gene.get(gene)
+        if src is None:
+            continue
+        shit += 1
+        ok(near(iv, num(src["I"]), 0.0006),
+           f"02 README SVG 표 {gene}: I {iv} != CSV {src['I']}")
+    ok(shit >= 6, f"02 README SVG 표에서 CSV 와 맞춰 본 줄이 {shit}개뿐이다")
 
     r2 = [num(r["deconv_r2"]) for r in rows(SP / "results/deconv_fit_r2_by_domain.csv")]
     every(sp_doc, "02 README", r"적합도 R²가 ([\d.]+)로 낮다", [stat.median(r2)], 0.006,
