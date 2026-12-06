@@ -18,7 +18,7 @@
 
 기준과 판단 기록: [`SPEC.md`](SPEC.md) (목표·기준값·규칙 6개·검증 기준 8개) · [`DECISIONS.md`](DECISIONS.md) (판단 기록 11건). 두 문서는 분석이 끝난 뒤 코드와 `docs/analysis_notes.md` 에서 모아 정리한 사후 문서.
 
-환경은 [`requirements.lock.txt`](requirements.lock.txt) 에 `==` 로 고정해 두었다(이 저장소의 결과를 낸 조합). 재실행 일치는 `repro_check.py` 로 확인한다 — 데이터 없이 되는 범위는 CI 에서 매 커밋, 분석 7단계를 두 번 돌리는 전체 확인은 `python repro_check.py --full --write-report` (원본 데이터와 .venv 필요, 결과는 `repro_report.md`).
+환경은 [`requirements.lock.txt`](requirements.lock.txt) 에 `==` 로 고정해 두었다(이 저장소의 결과를 낸 조합). 재실행 일치는 `repro_check.py` 로 확인한다 — 데이터 없이 되는 범위는 CI 에서 매 커밋, 분석 7단계를 두 번 돌리는 전체 확인은 `python repro_check.py --full --write-report` (원본 데이터와 .venv 필요). 2026-12-06 실행에서 **결과 CSV 12개가 두 실행끼리, 그리고 커밋본과 바이트 단위로 일치**했다([`repro_report.md`](repro_report.md)).
 
 ## 작업 1 주요 결과
 
