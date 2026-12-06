@@ -16,6 +16,10 @@
 
 처음 읽는 경우 [`docs/학습가이드.md`](docs/학습가이드.md) 에 두 데이터의 차이, 분석 순서의 근거, 실행 순서와 성공 확인 기준, 판단이 갈린 네 지점, 자기 점검 문답을 정리해 두었다. 막혔던 지점과 조치는 [`docs/트러블슈팅.md`](docs/트러블슈팅.md), 판단 근거 문답은 [`docs/analysis_notes.md`](docs/analysis_notes.md) 에 있다.
 
+기준과 판단 기록: [`SPEC.md`](SPEC.md) (목표·기준값·규칙 6개·검증 기준 8개) · [`DECISIONS.md`](DECISIONS.md) (판단 기록 11건). 두 문서는 분석이 끝난 뒤 코드와 `docs/analysis_notes.md` 에서 모아 정리한 사후 문서.
+
+재실행 일치는 `repro_check.py` 로 확인한다 — 데이터 없이 되는 범위는 CI 에서 매 커밋, 분석 7단계를 두 번 돌리는 전체 확인은 `python repro_check.py --full --write-report` (원본 데이터와 .venv 필요, 결과는 `repro_report.md`).
+
 ## 작업 1 주요 결과
 
 - QC 후 2,638개 세포를 9개 세포타입으로 annotation (T 3종, NK, B, 단핵구 2종, DC, 혈소판)
