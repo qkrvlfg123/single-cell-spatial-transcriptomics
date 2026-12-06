@@ -149,7 +149,8 @@ def full(bad, report):
         shared = sorted(set(want) & set(a))
         diff = [k for k in shared if want[k] != a[k]]
         if diff:
-            report.append(f"커밋된 결과 CSV 와 {len(diff)}/{len(shared)}개가 다름: {diff}")
+            bad.append(f"커밋된 결과 CSV 와 {len(diff)}/{len(shared)}개가 다름: {diff}"
+                       " - 커밋된 결과가 지금 코드의 산출물과 어긋난다")
         else:
             report.append(f"커밋된 결과 CSV {len(shared)}개와 바이트 단위로 일치")
         only = sorted(set(want) - set(a))
