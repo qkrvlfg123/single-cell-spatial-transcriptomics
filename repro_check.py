@@ -93,9 +93,13 @@ def without_data(bad, report):
             shutil.rmtree(d, ignore_errors=True)
     if outs[0] != outs[1]:
         bad.append("check_numbers.py 의 판정이나 출력이 조건에 따라 달라짐")
+    elif outs[0][0] != 0:
+        # 두 실행이 서로 같아도 검사 자체가 실패(0 아님)했다면 통과로 적으면 안 된다.
+        bad.append(f"check_numbers.py 가 두 조건에서 똑같이 실패함(종료 코드 {outs[0][0]}) "
+                   "- 문서 수치와 커밋된 결과가 어긋난 상태다")
     else:
         report.append("check_numbers.py 를 두 조건(PYTHONHASHSEED 0/12345, 서로 다른 작업 폴더)"
-                      f"으로 돌려 종료 코드 {outs[0][0]} 와 출력 일치")
+                      "으로 돌려 종료 코드 0 와 출력 일치")
 
 
 def stage(dst, needed):
