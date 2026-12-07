@@ -12,6 +12,7 @@
 from pathlib import Path
 import csv
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -239,6 +240,40 @@ def m_viz_figure_dropped(tmp):
 
 
 # (ID, 바꾼 내용, 적용 함수, 기대)
+def _shift(tmp, rel, pattern, delta):
+    """문서에서 pattern 이 잡은 수에 delta 를 더한다. 숫자를 적어 두지 않으므로
+    시험 수가 늘어도 이 사례가 낡지 않는다."""
+    path = Path(tmp) / rel
+    text = path.read_text(encoding="utf-8")
+    # 잡은 자리에서 바꾼다. text.replace(숫자) 로 하면 문서 앞쪽의 같은 숫자를
+    # 바꿔 버려 정작 시험 수는 그대로 남는다(실제로 그랬다).
+    hits = list(re.finditer(pattern, text))
+    assert len(hits) == 1, f"{rel}: {pattern} 이 {len(hits)}군데 걸린다"
+    s, e = hits[0].span(1)
+    path.write_text(text[:s] + str(int(hits[0].group(1)) + delta) + text[e:],
+                    encoding="utf-8", newline="")
+
+
+def m_doc_case_total(tmp):
+    """문서가 적은 역방향 시험 수를 늘린다. 사례를 더하고 문서를 안 고치는 상황이다."""
+    _shift(tmp, "README.md", r"(\d+)가지로 일부러", 7)
+
+
+def m_doc_case_caught(tmp):
+    """문서가 적은 탐지 수를 줄인다."""
+    _shift(tmp, "SPEC.md", r"(\d+)가지 탐지", -5)
+
+
+def m_doc_case_sentence_gone(tmp):
+    """시험 수를 적는 문장에서 숫자를 지운다. 대조가 아무것도 보지 못한 채
+    통과하면 안 된다 - 검사가 0개 돌고 통과하는 구멍이다."""
+    for rel in ["README.md", "SPEC.md"]:
+        path = Path(tmp) / rel
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r"\d+가지", "여러 가지", text),
+                        encoding="utf-8", newline="")
+
+
 CASES = [
     ("S01", "루트 README 의 세포 수", m_root_cells, "잡힘"),
     ("S02", "클러스터 표의 세포 수", m_cluster_row, "잡힘"),
@@ -264,6 +299,9 @@ CASES = [
     ("S22", "시각화 보고서의 공간 도메인 수", m_viz_domains, "잡힘"),
     ("S23", "시각화 보고서의 UMI 중앙값", m_viz_umi, "잡힘"),
     ("S24", "시각화 보고서에서 그림 한 장 삭제", m_viz_figure_dropped, "잡힘"),
+    ("S25", "문서가 적은 역방향 시험 수", m_doc_case_total, "잡힘"),
+    ("S26", "문서가 적은 탐지 수", m_doc_case_caught, "잡힘"),
+    ("S27", "시험 수를 적는 문장이 사라짐", m_doc_case_sentence_gone, "잡힘"),
 ]
 
 # 기대를 "덮이지 않음" 으로 둔 두 사례의 근거.

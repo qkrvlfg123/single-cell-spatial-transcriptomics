@@ -311,6 +311,43 @@ def main():
     ok(viz.count("![") == n_fig1 + n_fig2,
        f"보고서가 넣은 그림 {viz.count(chr(33) + chr(91))}장이 저장소의 {n_fig1 + n_fig2}장과 다르다")
 
+    # ── 시험 수가 문서와 맞는지 ──────────────────────────────────────
+    # 사례를 더하면서 문서의 숫자를 같이 고치지 않으면 문서가 조용히 낡는다.
+    # 줄 모양으로 세면 들여쓰기가 다른 파일에서 빗나가므로 구문으로 센다.
+    #
+    # 숫자가 문서 어딘가에 있기만 하면 통과하게 두지 않는다 - 다른 문장의 "3가지"
+    # 같은 수에 우연히 걸려 넘어간다. 시험 수를 적는 문장만 골라 그 자리의 수를 본다.
+    import ast as _ast
+    _src = (ROOT / "numbers_selftest.py").read_text(encoding="utf-8")
+    _cases = None
+    for _node in _ast.parse(_src).body:
+        if (isinstance(_node, _ast.Assign)
+                and any(getattr(t, "id", "") == "CASES" for t in _node.targets)
+                and isinstance(_node.value, (_ast.List, _ast.Tuple))):
+            _cases = _node.value.elts
+    ok(_cases is not None, "numbers_selftest.py 에서 CASES 를 찾지 못했다")
+    _n_all = len(_cases or [])
+    # 네 번째 칸이 기대값("잡힘" / "덮이지 않음")이다
+    _n_caught = sum(1 for _c in (_cases or [])
+                    if len(getattr(_c, "elts", [])) >= 4
+                    and getattr(_c.elts[3], "value", None) == "잡힘")
+    _TOTAL_PAT = [r"역방향 시험 \((\d+)가지\)", r"(\d+)가지로 일부러",
+                  r"`\s*\((\d+)가지\)"]
+    _CAUGHT_PAT = [r"(\d+)가지가 보고", r"(\d+)가지 탐지"]
+    _seen = 0
+    for _rel in ["README.md", "SPEC.md"]:
+        _doc = (ROOT / _rel).read_text(encoding="utf-8")
+        for _pats, _want, _what in ((_TOTAL_PAT, _n_all, "시험 수"),
+                                    (_CAUGHT_PAT, _n_caught, "탐지 수")):
+            for _p in _pats:
+                for _hit in re.findall(_p, _doc):
+                    _seen += 1
+                    ok(int(_hit) == _want,
+                       f"{_rel} 의 {_what} {_hit} != 실제 {_want}")
+    # 한 자리도 못 찾았다면 문장이 바뀐 것이다. 그때는 이 검사가 아무것도 보지 않은
+    # 셈이므로, 통과시키지 않고 멈춘다.
+    ok(_seen >= 2, f"문서에서 역방향 시험 수를 적은 문장을 {_seen}군데밖에 찾지 못했다")
+
     if bad:
         print(f"어긋난 항목 {len(bad)}건 (검사 {checks}개)")
         for b in bad:
