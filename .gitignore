@@ -2,3 +2,7 @@
 data/
 __pycache__/
 .ipynb_checkpoints/
+
+# 시각화 보고서 PDF 의 중간 산출물
+docs/시각화보고서.html
+docs/_pdf_img/

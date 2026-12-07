@@ -283,6 +283,34 @@ def main():
     every(sp_doc, "02 README", r"피질 L2/3 도메인도 L2/3 IT가 (\d+)%",
           [num(l23["L2-3 IT"]) * 100], 0.6, "피질 L2/3 의 L2/3 IT 비율")
 
+    # ── 4. 시각화 보고서 (docs/시각화보고서.md) ─────────────────
+    # 그림 설명은 수치를 사람이 옮겨 적는 자리라 가장 쉽게 어긋난다. 결과 CSV 에서 바로
+    # 나오는 값은 CSV 와, README 에만 있는 값은 그 README 와 맞춘다.
+    viz = (ROOT / "docs" / "시각화보고서.md").read_text(encoding="utf-8")
+    every(viz, "시각화보고서", r"DE 유전자 (\d+)개가 (\d+)개로 줄어듦",
+          [len(before_a), len(after_a)], 0.001, "깊이 보정 전후 DE 유전자 수")
+    every(viz, "시각화보고서", r"세포타입 (\d+)종", [n_types], 0.001, "세포타입 수")
+    every(viz, "시각화보고서", r"공간 도메인 (\d+)개", [n_dom], 0.001, "공간 도메인 수")
+
+    # 01 README 에 있는 값(UMI 중앙값)과 02 README 에 있는 값(SVG·HVG 겹침)
+    umi = re.search(r"UMI 중앙값이 ([\d,]+), CD14\+ 는 ([\d,]+)", viz)
+    ok(umi is not None, "시각화보고서에 단핵구 UMI 중앙값 문장이 없다")
+    if umi:
+        for got in umi.groups():
+            ok(got in sc_doc, f"시각화보고서의 UMI 중앙값 {got} 이 01 README 에 없다")
+    lap = re.search(r"겹침이 (\d+)%", viz)
+    ok(lap is not None, "시각화보고서에 SVG·HVG 겹침 문장이 없다")
+    if lap:
+        ok(lap.group(1) + "%" in sp_doc, f"겹침 {lap.group(1)}% 가 02 README 와 다르다")
+
+    # 그림을 한 장도 빠뜨리지 않았는지 - 저장소의 PNG 수와 문서가 넣은 수를 센다
+    n_fig1 = len(list((SC / "figures").glob("*.png")))
+    n_fig2 = len(list((SP / "figures").glob("*.png")))
+    every(viz, "시각화보고서", r"작업 1\(scRNA-seq\) (\d+)장, 작업 2\(Visium\) (\d+)장",
+          [n_fig1, n_fig2], 0.001, "그림 장수")
+    ok(viz.count("![") == n_fig1 + n_fig2,
+       f"보고서가 넣은 그림 {viz.count(chr(33) + chr(91))}장이 저장소의 {n_fig1 + n_fig2}장과 다르다")
+
     if bad:
         print(f"어긋난 항목 {len(bad)}건 (검사 {checks}개)")
         for b in bad:

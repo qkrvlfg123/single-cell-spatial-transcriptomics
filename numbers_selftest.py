@@ -217,6 +217,27 @@ def m_deconv_signature(tmp):
     edit_csv(tmp, "02_spatial_visium/results/deconv_signature_cp10k.csv", fix)
 
 
+def m_viz_de_count(tmp):
+    """시각화 보고서의 DE 유전자 수를 50 -> 60 으로 바꾼다."""
+    patch(tmp, "docs/시각화보고서.md", "277개가 50개로 줄어듦", "277개가 60개로 줄어듦")
+
+
+def m_viz_domains(tmp):
+    """시각화 보고서의 공간 도메인 수를 19 -> 18 로 바꾼다."""
+    patch(tmp, "docs/시각화보고서.md", "공간 도메인 19개", "공간 도메인 18개")
+
+
+def m_viz_umi(tmp):
+    """시각화 보고서의 UMI 중앙값을 01 README 에 없는 값으로 바꾼다."""
+    patch(tmp, "docs/시각화보고서.md", "UMI 중앙값이 3,756", "UMI 중앙값이 3,999")
+
+
+def m_viz_figure_dropped(tmp):
+    """그림 한 장을 보고서에서 뺀다. 장수 대조가 잡아야 한다."""
+    patch(tmp, "docs/시각화보고서.md",
+          "![21](../02_spatial_visium/figures/21_deconv_fit_r2_spatial.png)", "")
+
+
 # (ID, 바꾼 내용, 적용 함수, 기대)
 CASES = [
     ("S01", "루트 README 의 세포 수", m_root_cells, "잡힘"),
@@ -239,6 +260,10 @@ CASES = [
     ("S18", "가상 spot 검증의 r", m_synthetic_r, "잡힘"),
     ("S19", "클러스터 마커 목록의 한 줄", m_markers_csv, "덮이지 않음"),
     ("S20", "deconvolution signature 의 한 값", m_deconv_signature, "덮이지 않음"),
+    ("S21", "시각화 보고서의 DE 유전자 수", m_viz_de_count, "잡힘"),
+    ("S22", "시각화 보고서의 공간 도메인 수", m_viz_domains, "잡힘"),
+    ("S23", "시각화 보고서의 UMI 중앙값", m_viz_umi, "잡힘"),
+    ("S24", "시각화 보고서에서 그림 한 장 삭제", m_viz_figure_dropped, "잡힘"),
 ]
 
 # 기대를 "덮이지 않음" 으로 둔 두 사례의 근거.
@@ -258,8 +283,12 @@ CASES = [
 # ── 실행 ────────────────────────────────────────────────────────────
 
 def repo_files():
-    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--cached", "--others",
-                        "--exclude-standard"], capture_output=True, text=True, encoding="utf-8")
+    # core.quotepath=off: 이것이 없으면 git 이 한글 파일 이름을 "docs/\\354..." 처럼
+    # 따옴표로 감싸 돌려준다. 그 이름은 실제 파일과 맞지 않아 복사에서 조용히 빠지고,
+    # 그 파일을 건드리는 사례는 "바꿀 것이 없어" 통과한 것처럼 보인다.
+    r = subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotepath=off",
+                        "ls-files", "--cached", "--others", "--exclude-standard"],
+                       capture_output=True, text=True, encoding="utf-8")
     if r.returncode == 0 and r.stdout.strip():
         return [f for f in r.stdout.splitlines() if f.strip()]
     skip = {".git", "__pycache__", ".venv", "data", "figures"}
@@ -276,6 +305,8 @@ def make_copy(files):
     for rel in files:
         src = ROOT / rel
         if not src.is_file():
+            if rel.endswith((".md", ".py", ".csv")):
+                sys.exit(f"복사할 파일이 없다: {rel} (이름이 깨졌는지 확인할 것)")
             continue
         dst = Path(tmp) / rel
         dst.parent.mkdir(parents=True, exist_ok=True)

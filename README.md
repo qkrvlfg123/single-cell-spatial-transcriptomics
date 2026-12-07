@@ -12,6 +12,8 @@
 | 1. scRNA-seq | 10x PBMC3k (2,700 cells) | QC → 정규화 → 클러스터링 → 세포타입 annotation → 차등발현·경로분석 | [01_scrna_pbmc3k/README.md](01_scrna_pbmc3k/README.md) |
 | 2. 공간전사체 | 10x Visium 성체 마우스 뇌 (2,702 spots) | QC → 공간 도메인 → 공간 변이 유전자 → deconvolution | [02_spatial_visium/README.md](02_spatial_visium/README.md) |
 
+**그림 38장이 각각 무엇을 보이고 왜 그 형태인지는 [`docs/시각화보고서.md`](docs/시각화보고서.md) ([PDF](docs/시각화보고서.pdf), 28쪽)에 정리.** 그림마다 보이는 것·형태를 고른 이유·읽는 법·그 그림이 가른 판단을 적었고, 38장 전체에 적용한 설계 원칙 여덟 가지를 앞에 둠. 이 문서의 수치가 결과 CSV·다른 README 와 어긋나지 않는지는 `check_numbers.py` 가 대조하고, 그 대조가 실제로 잡는지는 `numbers_selftest.py` 의 사례 S21~S24 로 확인.
+
 진행 상황은 [PROGRESS.txt](PROGRESS.txt) 참고.
 
 처음 읽는 경우 [`docs/학습가이드.md`](docs/학습가이드.md) 에 두 데이터의 차이, 분석 순서의 근거, 실행 순서와 성공 확인 기준, 판단이 갈린 네 지점, 자기 점검 문답을 정리해 두었다. 막혔던 지점과 조치는 [`docs/트러블슈팅.md`](docs/트러블슈팅.md), 판단 근거 문답은 [`docs/analysis_notes.md`](docs/analysis_notes.md) 에 있다.
